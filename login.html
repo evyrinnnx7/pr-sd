@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Guru - SD Ceria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-green-50 to-teal-100 flex items-center justify-center p-4">
+
+  <!-- Loading Spinner -->
+  <div id="loadingSpinner" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-6 flex flex-col items-center gap-3 shadow-xl">
+      <div class="w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
+      <p class="text-gray-600 font-medium">Memverifikasi...</p>
+    </div>
+  </div>
+
+  <div class="w-full max-w-sm">
+
+    <!-- Header -->
+    <div class="text-center mb-6">
+      <div class="text-5xl mb-2">👩‍🏫</div>
+      <h1 class="text-2xl font-bold text-teal-700">Login Guru</h1>
+      <p class="text-gray-500 text-sm mt-1">Masuk untuk melihat dan menilai PR siswa</p>
+    </div>
+
+    <!-- Card Login -->
+    <div class="bg-white shadow-lg rounded-2xl p-6">
+
+      <!-- Alert Error -->
+      <div id="alertError" class="hidden bg-red-50 border border-red-300 text-red-600 text-sm rounded-xl px-4 py-3 mb-4">
+        ❌ <span id="alertMsg">Username atau password salah.</span>
+      </div>
+
+      <form id="formLogin" novalidate>
+
+        <!-- Username -->
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Username</label>
+          <input
+            type="text" id="username" placeholder="Masukkan username"
+            class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
+          />
+          <p id="errUsername" class="text-red-500 text-xs mt-1 hidden">Username wajib diisi.</p>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-6">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+          <div class="relative">
+            <input
+              type="password" id="password" placeholder="Masukkan password"
+              class="w-full border border-gray-300 rounded-xl px-4 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400"
+            />
+            <!-- Toggle show/hide password -->
+            <button type="button" id="togglePwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-lg">
+              👁️
+            </button>
+          </div>
+          <p id="errPassword" class="text-red-500 text-xs mt-1 hidden">Password wajib diisi.</p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full bg-teal-500 hover:bg-teal-600 text-white font-semibold py-3 px-4 rounded-xl transition text-sm"
+        >
+          🔐 Masuk
+        </button>
+
+      </form>
+
+      <p class="text-center text-xs text-gray-400 mt-4">
+        <a href="index.html" class="text-teal-500 font-semibold hover:underline">← Kembali ke halaman siswa</a>
+      </p>
+
+    </div>
+
+    <!-- Info akun demo -->
+    <div class="mt-4 bg-yellow-50 border border-yellow-200 rounded-2xl p-4 text-xs text-yellow-700">
+      <p class="font-semibold mb-1">🔑 Akun Demo:</p>
+      <p>Username: <span class="font-mono font-bold">guru1</span> | Password: <span class="font-mono font-bold">pass123</span></p>
+      <p>Username: <span class="font-mono font-bold">admin</span> | Password: <span class="font-mono font-bold">admin123</span></p>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Redirect jika sudah login
+    if (isLoggedIn()) window.location.href = 'dashboard.html';
+
+    // Toggle show/hide password
+    document.getElementById('togglePwd').addEventListener('click', function () {
+      const pwd = document.getElementById('password');
+      pwd.type = pwd.type === 'password' ? 'text' : 'password';
+    });
+
+    // Submit login
+    document.getElementById('formLogin').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      let valid = true;
+
+      document.getElementById('errUsername').classList.add('hidden');
+      document.getElementById('errPassword').classList.add('hidden');
+      document.getElementById('alertError').classList.add('hidden');
+
+      if (!username) { document.getElementById('errUsername').classList.remove('hidden'); valid = false; }
+      if (!password) { document.getElementById('errPassword').classList.remove('hidden'); valid = false; }
+      if (!valid) return;
+
+      showLoading(true);
+
+      const res = await apiCall('loginGuru', { username, password });
+
+      showLoading(false);
+
+      if (res.success) {
+        setSession(res.token, res.nama);
+        showToast('Selamat datang, ' + res.nama + '! 👋', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 800);
+      } else {
+        document.getElementById('alertMsg').textContent = res.message || 'Login gagal.';
+        document.getElementById('alertError').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

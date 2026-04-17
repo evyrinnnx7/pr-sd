@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload PR Siswa - SD Ceria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+
+  <!-- Loading Spinner -->
+  <div id="loadingSpinner" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-6 flex flex-col items-center gap-3 shadow-xl">
+      <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+      <p class="text-gray-600 font-medium">Sedang mengirim PR...</p>
+    </div>
+  </div>
+
+  <div class="w-full max-w-md">
+
+    <!-- Header -->
+    <div class="text-center mb-6">
+      <div class="text-5xl mb-2">📚</div>
+      <h1 class="text-2xl font-bold text-indigo-700">Upload PR Siswa</h1>
+      <p class="text-gray-500 text-sm mt-1">Kirim foto PR kamu di sini ya!</p>
+    </div>
+
+    <!-- Card Form -->
+    <div class="bg-white shadow-lg rounded-2xl p-6">
+
+      <form id="formUpload" novalidate>
+
+        <!-- Nama Siswa -->
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Siswa <span class="text-red-500">*</span></label>
+          <input
+            type="text" id="nama" placeholder="Contoh: Aulia Putri"
+            class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+          />
+          <p id="errNama" class="text-red-500 text-xs mt-1 hidden">Nama siswa wajib diisi.</p>
+        </div>
+
+        <!-- Kelas -->
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Kelas <span class="text-red-500">*</span></label>
+          <select id="kelas" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            <option value="">-- Pilih Kelas --</option>
+            <option>1A</option><option>1B</option>
+            <option>2A</option><option>2B</option>
+            <option>3A</option><option>3B</option>
+            <option>4A</option><option>4B</option>
+            <option>5A</option><option>5B</option>
+            <option>6A</option><option>6B</option>
+          </select>
+          <p id="errKelas" class="text-red-500 text-xs mt-1 hidden">Kelas wajib dipilih.</p>
+        </div>
+
+        <!-- Mata Pelajaran -->
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Mata Pelajaran <span class="text-red-500">*</span></label>
+          <select id="mapel" class="w-full border border-gray-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+            <option value="">-- Pilih Mapel --</option>
+            <option>Matematika</option>
+            <option>Bahasa Indonesia</option>
+            <option>IPA</option>
+            <option>IPS</option>
+            <option>PKn</option>
+            <option>Agama</option>
+            <option>PJOK</option>
+            <option>SBdP</option>
+          </select>
+          <p id="errMapel" class="text-red-500 text-xs mt-1 hidden">Mata pelajaran wajib dipilih.</p>
+        </div>
+
+        <!-- Upload Foto -->
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Foto PR <span class="text-red-500">*</span></label>
+          <div
+            id="dropZone"
+            class="border-2 border-dashed border-blue-300 rounded-xl p-6 text-center cursor-pointer hover:bg-blue-50 transition"
+            onclick="document.getElementById('filePR').click()"
+          >
+            <div class="text-3xl mb-1">📷</div>
+            <p class="text-sm text-gray-500">Klik atau seret foto ke sini</p>
+            <p class="text-xs text-gray-400 mt-1">JPG / PNG, maks 5MB</p>
+          </div>
+          <input type="file" id="filePR" accept="image/jpeg,image/png" class="hidden" />
+          <!-- Preview -->
+          <div id="previewWrap" class="hidden mt-3">
+            <img id="previewImg" src="" alt="Preview" class="w-full rounded-xl max-h-48 object-cover shadow" />
+            <p id="previewName" class="text-xs text-gray-500 mt-1 text-center"></p>
+          </div>
+          <p id="errFile" class="text-red-500 text-xs mt-1 hidden">File wajib diunggah (JPG/PNG, maks 5MB).</p>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-xl transition text-sm mt-2"
+        >
+          🚀 Kirim PR Sekarang
+        </button>
+
+      </form>
+
+      <!-- Link ke Login Guru -->
+      <p class="text-center text-xs text-gray-400 mt-4">
+        Guru? <a href="login.html" class="text-blue-500 font-semibold hover:underline">Login di sini</a>
+      </p>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // ── Preview file ──────────────────────────────────────────
+    document.getElementById('filePR').addEventListener('change', function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      const { valid, message } = validateFile(file);
+      const errEl = document.getElementById('errFile');
+
+      if (!valid) {
+        errEl.textContent = message;
+        errEl.classList.remove('hidden');
+        document.getElementById('previewWrap').classList.add('hidden');
+        this.value = '';
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('previewImg').src = e.target.result;
+        document.getElementById('previewName').textContent = file.name;
+        document.getElementById('previewWrap').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ── Drag & Drop ───────────────────────────────────────────
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('bg-blue-50'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('bg-blue-50'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('bg-blue-50');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        document.getElementById('filePR').files = dt.files;
+        document.getElementById('filePR').dispatchEvent(new Event('change'));
+      }
+    });
+
+    // ── Validasi & Submit ─────────────────────────────────────
+    document.getElementById('formUpload').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const nama    = document.getElementById('nama').value.trim();
+      const kelas   = document.getElementById('kelas').value;
+      const mapel   = document.getElementById('mapel').value;
+      const fileEl  = document.getElementById('filePR');
+      const file    = fileEl.files[0];
+
+      let valid = true;
+
+      // Reset errors
+      ['errNama','errKelas','errMapel','errFile'].forEach(id =>
+        document.getElementById(id).classList.add('hidden')
+      );
+
+      if (!nama)  { document.getElementById('errNama').classList.remove('hidden');  valid = false; }
+      if (!kelas) { document.getElementById('errKelas').classList.remove('hidden'); valid = false; }
+      if (!mapel) { document.getElementById('errMapel').classList.remove('hidden'); valid = false; }
+      if (!file) {
+        document.getElementById('errFile').textContent = 'File wajib diunggah.';
+        document.getElementById('errFile').classList.remove('hidden');
+        valid = false;
+      } else {
+        const check = validateFile(file);
+        if (!check.valid) {
+          document.getElementById('errFile').textContent = check.message;
+          document.getElementById('errFile').classList.remove('hidden');
+          valid = false;
+        }
+      }
+
+      if (!valid) return;
+
+      showLoading(true);
+
+      try {
+        const base64 = await fileToBase64(file);
+        const tanggal = getTodayDate();
+
+        const res = await apiCall('uploadPR', { nama, kelas, mapel, tanggal, file: base64 });
+
+        if (res.success) {
+          showToast('PR berhasil dikirim! 🎉', 'success');
+          document.getElementById('formUpload').reset();
+          document.getElementById('previewWrap').classList.add('hidden');
+        } else {
+          showToast(res.message || 'Gagal mengirim PR.', 'error');
+        }
+      } catch (err) {
+        showToast('Terjadi kesalahan. Coba lagi.', 'error');
+      } finally {
+        showLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
